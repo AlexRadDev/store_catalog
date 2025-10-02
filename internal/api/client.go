@@ -12,7 +12,23 @@ import (
 	"testCatalog/internal/model"
 )
 
-// graphqlRequest отправляет GraphQL-запрос к API и возвращает ответ.
+// Запросы к API
+const (
+	queryCategories = `query FilterCategory { filterCategory { id name parentCategory { id } } }`
+	queryProducts   = `query FilterProduct {
+			filterProduct(filter: {statusId: 1}) {
+				id
+				name
+				price
+				oldPrice
+				category { id }
+				images { image }
+				vendorCode
+			}
+		}`
+)
+
+// graphqlRequest отправляет GraphQL-запрос к API и возвращает ответ
 func graphqlRequest(cfg model.Config, query string) ([]byte, error) {
 
 	log.Printf("Отправка запроса к API: %s...", query[:min(len(query), 70)])
@@ -56,7 +72,7 @@ func graphqlRequest(cfg model.Config, query string) ([]byte, error) {
 // GetCategories получает список категорий из API.
 func GetCategories(cfg model.Config) []model.Category {
 
-	query := `query FilterCategory { filterCategory { id name parentCategory { id } } }`
+	query := queryCategories
 
 	data, err := graphqlRequest(cfg, query)
 	if err != nil {
@@ -81,19 +97,9 @@ func GetCategories(cfg model.Config) []model.Category {
 
 // GetProducts получает список товаров с фильтром statusId: 1 из API.
 func GetProducts(cfg model.Config) []model.Product {
-	query := `
-	query FilterProduct {
-		filterProduct(filter: {statusId: 1}) {
-			id
-			name
-			price
-			oldPrice
-			category { id }
-			images { image }
-			vendorCode
-		}
-	}
-	`
+	
+	query := queryProducts
+
 	data, err := graphqlRequest(cfg, query)
 	if err != nil {
 		log.Printf("Ошибка получения товаров: %v", err)
